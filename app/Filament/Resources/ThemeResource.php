@@ -62,6 +62,31 @@ class ThemeResource extends Resource
                     ),
                 ]),
 
+                Forms\Components\Tabs\Tab::make('Главная')->schema([
+                    Forms\Components\Select::make('home_layout')->label('Вид главной страницы')->options(Theme::HOME_LAYOUTS)
+                        ->default('standard')->required()->selectablePlaceholder(false)->live(),
+                    Forms\Components\Group::make()->visible(fn (Forms\Get $get): bool => $get('home_layout') === 'festive')->schema([
+                        Forms\Components\Section::make('Первый экран')->columns(2)->schema([
+                            self::homeImage('home.hero_image', 'Большое фото')->columnSpanFull()
+                                ->helperText('Горизонтальное, от 2000 пикселей в ширину. Текст ложится на правую половину.'),
+                            Forms\Components\TextInput::make('home.hero_season')->label('Строка над заголовком')->maxLength(60),
+                            Forms\Components\TextInput::make('home.hero_button')->label('Текст кнопки')->maxLength(60),
+                            Forms\Components\Textarea::make('home.hero_title')->label('Заголовок')->rows(2)->required()->maxLength(120),
+                            Forms\Components\Textarea::make('home.hero_text')->label('Подзаголовок')->rows(2)->maxLength(250),
+                        ]),
+                        self::homeCards('home.services', 'Карточки отдыха'),
+                        Forms\Components\Section::make('Блок предложений')->columns(2)->schema([
+                            Forms\Components\TextInput::make('home.offer_title')->label('Заголовок')->maxLength(80),
+                            self::homeImage('home.offer_image', 'Картинка'),
+                            Forms\Components\Textarea::make('home.offer_text')->label('Текст')->rows(2)->maxLength(250)->columnSpanFull()
+                                ->helperText('Сами предложения заполняются у объектов: вкладка «Подбор» → «Праздничное предложение».'),
+                        ]),
+                        self::homeCards('home.guide', 'Путеводитель'),
+                        Forms\Components\TextInput::make('home.image_note')->label('Примечание о картинках в конце страницы')->maxLength(250)
+                            ->helperText('Когда замените все рисованные картинки своими фото, очистите поле.'),
+                    ]),
+                ]),
+
                 Forms\Components\Tabs\Tab::make('Логотип')->columns(2)->schema([
                     Forms\Components\FileUpload::make('logo_image')->label('Логотип с надписью (шапка)')->image()
                         ->disk('public')->directory('themes/logos')->maxSize(4096)
@@ -140,6 +165,26 @@ class ThemeResource extends Resource
             'create' => Pages\CreateTheme::route('/create'),
             'edit' => Pages\EditTheme::route('/{record}/edit'),
         ];
+    }
+
+    private static function homeImage(string $name, string $label): Forms\Components\FileUpload
+    {
+        return Forms\Components\FileUpload::make($name)->label($label)->image()
+            ->disk('public')->directory('themes/home')->maxSize(12288);
+    }
+
+    private static function homeCards(string $name, string $label): Forms\Components\Repeater
+    {
+        return Forms\Components\Repeater::make($name)->label($label)->columns(2)->collapsed()->maxItems(8)->defaultItems(0)
+            ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
+            ->schema([
+                Forms\Components\TextInput::make('title')->label('Название')->required()->maxLength(60),
+                Forms\Components\TextInput::make('href')->label('Ссылка')->maxLength(255)->placeholder('/uslugi/homes/')
+                    ->regex('~^(/(?!/)|https?://)~')
+                    ->helperText('Пусто — карточка без ссылки с пометкой «Скоро».'),
+                Forms\Components\TextInput::make('text')->label('Подпись')->maxLength(120),
+                self::homeImage('image', 'Фото'),
+            ]);
     }
 
     /**

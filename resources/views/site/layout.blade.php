@@ -60,7 +60,7 @@
     @endif
     @include('site.partials.metrika')
 </head>
-<body data-theme="{{ $theme?->slug }}">
+<body data-theme="{{ $theme?->slug }}" class="@yield('body-class')">
 @include('site.partials.icons')
 <header class="site-header">
     <div class="header">
@@ -69,6 +69,7 @@
     </div>
 </header>
 
+@yield('hero')
 <div class="wrap">
     @yield('content')
 </div>

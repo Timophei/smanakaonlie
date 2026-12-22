@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Theme;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 
@@ -16,6 +17,16 @@ use Illuminate\Support\Facades\Schema;
  */
 class ThemeResolver
 {
+    /** Тема текущего запроса: считается один раз и дальше берётся из атрибутов запроса. */
+    public function forRequest(Request $request): ?Theme
+    {
+        if (! $request->attributes->has('theme')) {
+            $request->attributes->set('theme', $this->resolve($request->query('tema')));
+        }
+
+        return $request->attributes->get('theme');
+    }
+
     public function resolve(?string $preview = null, ?Carbon $now = null): ?Theme
     {
         if (! Schema::hasTable('themes')) {

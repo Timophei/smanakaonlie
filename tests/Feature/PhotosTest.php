@@ -37,7 +37,7 @@ class PhotosTest extends TestCase
         Place::factory()->create(['title' => 'Баня у реки', 'category' => 'bath', 'path' => 'uslugi/bani/test', 'cover' => 'places/covers/a.jpg']);
         Place::factory()->draft()->create(['title' => 'Черновик', 'cover' => 'places/covers/b.jpg']);
 
-        $this->get('/')->assertOk()
+        $this->get('/?tema=autumn')->assertOk()
             ->assertSee('href="/uslugi/homes/"', false)
             ->assertSee('Пар и отдых')
             ->assertSee('Лодки, сплавы, рыбалка')

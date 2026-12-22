@@ -10,6 +10,9 @@ use App\Models\OwnerPhone;
 use App\Models\Photo;
 use App\Models\Place;
 use App\Models\Tag;
+use App\Models\VillageStatus;
+use App\Support\ThemeResolver;
+use App\Support\Weather;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -20,14 +23,36 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SiteController extends Controller
 {
-    public function home(): View
+    public function home(Request $request, ThemeResolver $themes, Weather $weather): View
     {
-        return view('site.home', [
+        $data = [
             'seo' => CatalogPage::firstWhere('category', 'home'),
             // Предложения для карусели «Останьтесь чуть дольше»: сначала рекомендуемые, остальные вперемешку
             'offers' => Place::where('status', 'published')->whereNotNull('cover')
                 ->orderByDesc('is_featured')->inRandomOrder()->limit(8)->get(),
             'photos' => Photo::where('is_published', true)->inRandomOrder()->limit(24)->get(),
+        ];
+
+        $theme = $themes->forRequest($request);
+        if ($theme?->home_layout !== 'festive') {
+            return view('site.home', $data);
+        }
+
+        $seasonalOffers = Place::where('status', 'published')->whereNotNull('seasonal_offer')->where('seasonal_offer', '!=', '')
+            ->orderByDesc('is_featured')->orderBy('sort')->limit(12)->get();
+        $linked = collect($theme->home['guide'] ?? [])->pluck('href')->map(fn (?string $href): string => trim((string) $href, '/'));
+
+        return view('site.home-festive', [
+            ...$data,
+            'hasSeasonalOffers' => $seasonalOffers->isNotEmpty(),
+            // Сначала праздничные предложения хозяев, следом остальное жильё и бани
+            'offers' => $seasonalOffers->concat(Place::where('status', 'published')->whereKeyNot($seasonalOffers->modelKeys())
+                ->whereIn('category', ['hotel', 'bath'])->whereNotNull('cover')
+                ->orderByDesc('is_featured')->inRandomOrder()->limit(max(0, 8 - $seasonalOffers->count()))->get()),
+            // Статьи, на которые ещё нет ссылки из путеводителя выше
+            'articles' => Article::where('status', 'published')->whereNotIn('path', $linked)->latest()->limit(3)->get(),
+            'statuses' => VillageStatus::orderBy('sort')->get(),
+            'weather' => $weather->current(),
         ]);
     }
 

@@ -158,6 +158,9 @@ abstract class PlaceResource extends Resource
                     Forms\Components\Select::make('tags')->label('Метки для подбора предложений')->relationship('tags', 'name')
                         ->multiple()->preload()->columnSpanFull()
                         ->createOptionForm([Forms\Components\TextInput::make('name')->label('Метка')->required()->maxLength(100)]),
+                    Forms\Components\TextInput::make('seasonal_offer')->label('Праздничное предложение')->maxLength(200)->columnSpanFull()
+                        ->placeholder('31 декабря — 2 января: дом с баней, 15 000 ₽ в сутки')
+                        ->helperText('Показывается в блоке «Новогодние предложения» на праздничной главной. Пусто — объекта там нет.'),
                     Forms\Components\Toggle::make('is_featured')->label('Рекомендуем'),
                     Forms\Components\TextInput::make('sort')->label('Порядок в списке')->numeric()->default(0)
                         ->helperText('Меньше — выше'),

@@ -3,14 +3,7 @@
 
 @section('content')
     <div class="row" style="align-items: center">
-        <div class="notice">
-            <svg class="icon notice-icon" aria-hidden="true"><use href="#i-shield"/></svg>
-            <div class="notice-text">
-                <b>Особо охраняемая <span class="only-desktop">природная </span>территория</b>
-                <div class="small only-desktop">Перед прогулкой ознакомьтесь с правилами посещения.</div>
-            </div>
-            <a class="btn" href="https://ooptirk.ru/registration/" rel="noopener"><span class="only-desktop">Пройти инструктаж</span><span class="only-mobile">Инструктаж</span> <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
-        </div>
+        @include('site.partials.notice')
         <div style="flex: 1 1 220px" class="small notice-aside">
             Выберите маршрут для прогулки или останьтесь на выходные.<br>
             <a class="more" href="/stati/transport/">Как добраться <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
@@ -93,37 +86,7 @@
         @endif
     </section>
 
-    @if ($photos->isNotEmpty())
-        <section id="photos" class="section">
-            <div>
-                <h2>Шаманка в фото</h2>
-                <p class="lead">Снимки гостей и местных жителей. Пришлите свои — опубликуем с подписью и ссылкой на вас.</p>
-            </div>
-            <div class="carousel carousel--always" data-carousel data-lightbox="Шаманка в фото">
-                <button type="button" class="carousel-btn carousel-btn--prev" data-carousel-prev aria-label="Предыдущее фото"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
-                <div class="row carousel-track" data-carousel-track>
-                    @foreach ($photos as $photo)
-                        <figure class="photo-slide" data-lightbox-src="{{ $photo->url() }}" data-lightbox-caption="{{ $photo->alt }}">
-                            <img src="{{ $photo->url() }}" alt="{{ $photo->alt }}" loading="lazy">
-                            @if ($photo->authorLabel())
-                                <figcaption class="photo-credit">Фото:
-                                    @if ($photo->author_url)<a href="{{ $photo->author_url }}" target="_blank" rel="nofollow noopener">{{ $photo->authorLabel() }}</a>@else{{ $photo->authorLabel() }}@endif
-                                </figcaption>
-                            @endif
-                        </figure>
-                    @endforeach
-                </div>
-                <button type="button" class="carousel-btn carousel-btn--next" data-carousel-next aria-label="Следующее фото"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
-            </div>
-            <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@graph' => $photos->map->structuredData()->values()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
-        </section>
-    @endif
+    @include('site.partials.photos')
 
-    <section id="contact" class="contact">
-        <div class="stack">
-            <h2 style="font-size: 34px">Есть что добавить?</h2>
-            <p>Расскажите о своём месте, предложите маршрут, пришлите фото или добавьте услуги в каталог.</p>
-            <a class="more mail" href="mailto:main@shamanka.online"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>main@shamanka.online</a>
-        </div>
-    </section>
+    @include('site.partials.contact')
 @endsection

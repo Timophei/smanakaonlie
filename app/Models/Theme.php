@@ -35,6 +35,11 @@ class Theme extends Model
         'festive-red' => 'Праздничный красный (гирлянда под шапкой)',
     ];
 
+    public const HOME_LAYOUTS = [
+        'standard' => 'Обычная',
+        'festive' => 'Праздничная: большой первый экран, предложения и «Шаманка сегодня»',
+    ];
+
     protected $guarded = ['id'];
 
     /**
@@ -54,6 +59,7 @@ class Theme extends Model
         return [
             'tokens' => 'array',
             'map_zones' => 'array',
+            'home' => 'array',
             'is_active' => 'boolean',
             'is_forced' => 'boolean',
         ];
@@ -132,6 +138,14 @@ class Theme extends Model
     public function iconUrl(): ?string
     {
         return $this->storageUrl($this->icon_image);
+    }
+
+    /**
+     * Картинка праздничной главной из поля home по ключу: hero_image, services.0.image и т. д.
+     */
+    public function homeImageUrl(string $key): ?string
+    {
+        return $this->storageUrl(data_get($this->home, $key));
     }
 
     private function storageUrl(?string $path): ?string
